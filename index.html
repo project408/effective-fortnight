@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Data Visualizer - IIIT Delhi</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="header-left">
+                        <h1>JSON Data Visualizer</h1>
+                        <p class="header-subtitle">IIIT Delhi Academic Data Analysis</p>
+                    </div>
+                    <div class="header-right">
+                        <button id="sampleDataBtn" class="btn btn--secondary btn--sm" title="Load Sample Data">
+                            📊 Sample
+                        </button>
+                        <button id="themeToggle" class="btn btn--secondary btn--sm">
+                            <span id="themeIcon">🌙</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Mode Indicator -->
+        <div id="modeIndicator" class="mode-indicator hidden">
+            <div class="container">
+                <div class="mode-content">
+                    <span class="mode-label">Current Mode:</span>
+                    <span id="currentMode" class="mode-name"></span>
+                    <span id="dataCount" class="data-count"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- File Upload Section -->
+        <section id="uploadSection" class="upload-section">
+            <div class="container">
+                <div class="upload-area" id="dropZone">
+                    <div class="upload-content">
+                        <div class="upload-icon">📁</div>
+                        <h3>Upload JSON File</h3>
+                        <p>Drag and drop your JSON file here or click to browse</p>
+                        <p class="upload-hint">Supports: Logs, Courses, Professors, and Students data</p>
+                        <input type="file" id="fileInput" accept=".json,application/json" class="file-input">
+                        <button id="chooseFileBtn" class="btn btn--primary" type="button">
+                            Choose File
+                        </button>
+                        <div class="sample-data-section">
+                            <button id="loadSampleBtn" class="btn btn--secondary">
+                                📊 Load Sample Student Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Upload Status -->
+                <div id="uploadStatus" class="upload-status hidden">
+                    <div class="status-message"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Visualization Section -->
+        <main id="dataSection" class="data-section hidden">
+            <div class="container">
+                <!-- Controls -->
+                <div class="controls-bar">
+                    <div class="controls-left">
+                        <button id="newFileBtn" class="btn btn--secondary btn--sm">
+                            📁 New File
+                        </button>
+                        <div class="search-box">
+                            <input type="text" id="searchInput" placeholder="Search..." class="form-control">
+                            <button id="clearSearchBtn" class="btn btn--outline btn--sm hidden">Clear</button>
+                        </div>
+                    </div>
+                    <div class="controls-right">
+                        <button id="exportBtn" class="btn btn--outline btn--sm">
+                            📊 Export CSV
+                        </button>
+                        <select id="viewToggle" class="form-control">
+                            <option value="table">Table View</option>
+                            <option value="cards">Card View</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div id="filtersContainer" class="filters-container"></div>
+
+                <!-- Statistics -->
+                <div id="statsContainer" class="stats-container"></div>
+
+                <!-- Data Display -->
+                <div id="dataDisplay" class="data-display"></div>
+
+                <!-- Pagination -->
+                <div id="paginationContainer" class="pagination-container hidden">
+                    <div class="pagination">
+                        <button id="prevBtn" class="btn btn--secondary btn--sm">Previous</button>
+                        <span id="pageInfo" class="page-info">Page 1 of 1</span>
+                        <button id="nextBtn" class="btn btn--secondary btn--sm">Next</button>
+                        <select id="itemsPerPageSelect" class="form-control" style="width: auto; margin-left: 16px;">
+                            <option value="10">10 per page</option>
+                            <option value="20" selected>20 per page</option>
+                            <option value="50">50 per page</option>
+                            <option value="100">100 per page</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <p id="loadingMessage">Processing your file...</p>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer" class="toast-container"></div>
+
+        <!-- Error Modal -->
+        <div id="errorModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Error</h3>
+                    <button id="closeError" class="btn-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p id="errorMessage"></p>
+                </div>
+                <div class="modal-footer">
+                    <button id="errorOkBtn" class="btn btn--primary">OK</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Detail Modal -->
+        <div id="studentDetailModal" class="modal student-modal hidden">
+            <div class="modal-content student-modal-content">
+                <div class="modal-header">
+                    <h3 id="studentModalTitle">Student Details</h3>
+                    <button id="closeStudentModal" class="btn-close">&times;</button>
+                </div>
+                <div class="modal-body student-modal-body">
+                    <!-- Basic Information Section -->
+                    <section class="student-section">
+                        <h4 class="section-title">Basic Information</h4>
+                        <div class="student-info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Name:</span>
+                                <span id="studentName" class="info-value"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Email:</span>
+                                <span id="studentEmail" class="info-value"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Roll Number:</span>
+                                <span id="studentRollNo" class="info-value"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Program:</span>
+                                <span id="studentProgram" class="info-value"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Department:</span>
+                                <span id="studentDepartment" class="info-value"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">TA Type:</span>
+                                <span id="studentTAType" class="info-value"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Allocation Status:</span>
+                                <span id="studentAllocationStatus" class="info-value"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Allocated TA Course:</span>
+                                <span id="studentAllocatedTA" class="info-value"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">CGPA:</span>
+                                <span id="studentCGPA" class="info-value"></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Non-Preferences Section -->
+                    <section class="student-section">
+                        <h4 class="section-title">Non-Preferences</h4>
+                        <div id="nonPreferencesList" class="preferences-list"></div>
+                    </section>
+
+                    <!-- Department Preferences Section -->
+                    <section class="student-section">
+                        <h4 class="section-title">Department Preferences</h4>
+                        <div id="departmentPreferencesTable" class="preferences-table-container"></div>
+                    </section>
+
+                    <!-- Non-Department Preferences Section -->
+                    <section class="student-section">
+                        <h4 class="section-title">Non-Department Preferences</h4>
+                        <div id="nonDepartmentPreferencesTable" class="preferences-table-container"></div>
+                    </section>
+                </div>
+                <div class="modal-footer">
+                    <button id="exportStudentBtn" class="btn btn--secondary">Export Student Data</button>
+                    <button id="closeStudentModalBtn" class="btn btn--primary">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
